@@ -1,0 +1,23 @@
+# Docs-only repo: no build, no deploy. One MR job checks the CLAUDE.md contract.
+stages:
+  - check
+
+docs-check:
+  stage: check
+  image: alpine:3.20
+  tags:
+    - kubernetes
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - |
+      set -eu
+      test -f CLAUDE.md
+      test ! -e AGENTS.md
+      test "$(wc -l < CLAUDE.md)" -le 45
+      grep -q '^_Last verified: 2026-12-06\._$' CLAUDE.md
+      grep -q 'cmd-reserve' CLAUDE.md
+      grep -q '~/.claude/CLAUDE.md' CLAUDE.md
+      grep -q 'src/hyperharness/prompts/ownership.md' CLAUDE.md
+      echo "CLAUDE.md contract OK"
