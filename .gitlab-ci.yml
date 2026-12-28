@@ -4,7 +4,7 @@ stages:
 
 docs-check:
   stage: check
-  image: alpine:3.20
+  image: alpine:3.25
   tags:
     - kubernetes
   rules:
